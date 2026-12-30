@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: noir
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: noir-secrets
+---
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: noir
+  namespace: noir
+  labels:
+    workload: noir
+spec:
+  replicas: 2
+  workerImage: ghcr.io/agent-substrate/substrate/ateworker-gvisor:v1.1.0
+  sandboxClasses:
+  - name: gvisor
+  template:
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1Gi
+      requests:
+        cpu: 100m
+        memory: 1Gi

@@ -1,0 +1,41 @@
+metadata:
+  atespace: noir
+  name: __NAME__
+workerSelector:
+  matchLabels:
+    workload: noir
+containers:
+- name: agent
+  image: __IMAGE__
+  command: ["/agent"]
+  env:
+  - name: AGENT_MODEL
+    value: "__MODEL__"
+  - name: AGENT_EFFORT
+    value: "__EFFORT__"
+  - name: ANTHROPIC_API_KEY
+    value: "placeholder-the-gateway-has-the-real-one"
+  - name: SSL_CERT_FILE
+    value: /run/ate/trust/bundle.pem
+  volumeMounts:
+  - name: system-info
+    mountPath: /run/ate/trust
+  wakeupProbe:
+    httpGet:
+      path: /readyz
+      port: 80
+volumes:
+- name: system-info
+  systemInfo:
+    dataSources:
+    - trustBundle:
+        names:
+        - egress-mitm.ate.dev
+        - system-roots.ate.dev
+        path: bundle.pem
+resources:
+  limits:
+    cpuMillicores: 1000
+    memoryBytes: 402653184
+snapshotConfig:
+  preferredFidelity: SNAPSHOT_FIDELITY_MEMORY
